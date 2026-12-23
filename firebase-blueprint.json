@@ -1,0 +1,214 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Private authenticated user profile, notification token, and personal preferences (owner-only)",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Unique user identifier matching Firebase Auth UID" },
+        "name": { "type": "string", "description": "User display name" },
+        "email": { "type": "string", "description": "Private user email address" },
+        "photoUrl": { "type": "string", "description": "Profile avatar URL" },
+        "about": { "type": "string", "description": "User status bio or about message" },
+        "isOnline": { "type": "boolean", "description": "Real-time presence indicator" },
+        "lastSeen": { "type": "number", "description": "Unix timestamp in milliseconds of last activity" },
+        "username": { "type": "string", "description": "Unique messenger username handle" },
+        "accountType": { "type": "string", "description": "Account classification (ORIGINAL_OWNER, SECONDARY_ACCOUNT, REQUESTED_USERNAME)" },
+        "ownerUid": { "type": "string", "description": "UID of the owning Firebase Auth account" },
+        "usernameRequestStatus": { "type": "string", "description": "Approval state of requested handle" },
+        "accountLabel": { "type": "string", "description": "Display label for secondary account" },
+        "phoneNumber": { "type": "string", "description": "Private user phone number" },
+        "fcmToken": { "type": "string", "description": "Firebase Cloud Messaging registration token" },
+        "chatTheme": { "type": "string", "description": "Selected chat theme identifier" }
+      },
+      "required": ["uid", "name", "username"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Non-PII public profile card for active chat contact presence and avatar resolution",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "User UID matching document ID" },
+        "name": { "type": "string", "description": "Display name" },
+        "username": { "type": "string", "description": "Public handle" },
+        "usernameLower": { "type": "string", "description": "Normalized lowercase username" },
+        "photoUrl": { "type": "string", "description": "Public avatar URL" },
+        "about": { "type": "string", "description": "Public about text" },
+        "isOnline": { "type": "boolean", "description": "Online presence flag" },
+        "lastSeen": { "type": "number", "description": "Last seen epoch milliseconds" },
+        "accountType": { "type": "string", "description": "Account type" }
+      },
+      "required": ["uid", "name"]
+    },
+    "UsernameEntry": {
+      "title": "UsernameEntry",
+      "description": "Normalized O(1) username handle lookup index containing no PII",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Owning user UID" },
+        "name": { "type": "string", "description": "Display name" },
+        "username": { "type": "string", "description": "Username handle" },
+        "usernameLower": { "type": "string", "description": "Normalized lowercase username matching document ID" },
+        "photoUrl": { "type": "string", "description": "Avatar URL" },
+        "about": { "type": "string", "description": "Bio text" },
+        "accountType": { "type": "string", "description": "Account type" }
+      },
+      "required": ["uid", "username", "usernameLower"]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Owner-only user preference settings",
+      "type": "object",
+      "properties": {
+        "chatTheme": { "type": "string", "description": "Preferred chat wallpaper theme ID" }
+      }
+    },
+    "Chat": {
+      "title": "Chat",
+      "description": "Conversation summary between chat members",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string", "description": "Unique identifier of the chat conversation" },
+        "members": { "type": "array", "description": "Bounded list of member UIDs participating in the chat" },
+        "contactId": { "type": "string", "description": "Target contact identifier or 'group'" },
+        "contactName": { "type": "string", "description": "Contact display name or group title" },
+        "contactPhotoUrl": { "type": "string", "description": "Contact profile photo or group icon URL" },
+        "lastMessage": { "type": "string", "description": "Snippet preview of the most recent message" },
+        "lastMessageTime": { "type": "number", "description": "Timestamp in milliseconds of last activity" },
+        "isGroup": { "type": "boolean", "description": "Flag indicating if conversation is a group chat" },
+        "groupMembersJson": { "type": "string", "description": "Comma-separated list of member UIDs" },
+        "typingUsers": { "type": "array", "description": "Currently typing member UIDs" },
+        "disappearingDurationHours": { "type": "number", "description": "Disappearing message TTL in hours (0 = disabled)" }
+      },
+      "required": ["chatId", "members"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Individual chat message record with denormalized memberUids for zero-lookup security rules",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string", "description": "Unique identifier of the message" },
+        "chatId": { "type": "string", "description": "Identifier of the parent chat conversation" },
+        "senderId": { "type": "string", "description": "User UID of the message sender or 'system'" },
+        "senderName": { "type": "string", "description": "Display name of the message sender" },
+        "memberUids": { "type": "array", "description": "Denormalized member UIDs copied from parent chat" },
+        "text": { "type": "string", "description": "Text content of the message" },
+        "timestamp": { "type": "number", "description": "Epoch timestamp in milliseconds when sent" },
+        "status": { "type": "string", "description": "Delivery status (SENDING, SENT, DELIVERED, READ)" },
+        "mediaUrl": { "type": "string", "description": "URL to attached photo or voice media" },
+        "expiresAt": { "type": "number", "description": "Epoch expiration timestamp in milliseconds (0 = never)" },
+        "reactions": { "type": "object", "description": "Map of user UID to emoji reaction" }
+      },
+      "required": ["messageId", "chatId", "senderId", "memberUids", "timestamp"]
+    },
+    "Status": {
+      "title": "Status",
+      "description": "Ephemeral 24-hour status story update scoped to author and active contacts",
+      "type": "object",
+      "properties": {
+        "statusId": { "type": "string", "description": "Unique identifier of the status item" },
+        "userId": { "type": "string", "description": "User UID of the story author" },
+        "userName": { "type": "string", "description": "Display name of the author" },
+        "userPhotoUrl": { "type": "string", "description": "Author profile avatar URL" },
+        "text": { "type": "string", "description": "Text content for the status" },
+        "mediaUrl": { "type": "string", "description": "Image or media URL for the story" },
+        "timestamp": { "type": "number", "description": "Epoch timestamp in milliseconds when created" },
+        "backgroundColor": { "type": "number", "description": "ARGB background color integer" },
+        "visibleTo": { "type": "array", "description": "UIDs permitted to view this status (author + contacts)" }
+      },
+      "required": ["statusId", "userId", "timestamp", "visibleTo"]
+    },
+    "CallSignal": {
+      "title": "CallSignal",
+      "description": "Voice and video call signaling session record",
+      "type": "object",
+      "properties": {
+        "callId": { "type": "string", "description": "Unique identifier of the call session" },
+        "callerId": { "type": "string", "description": "User UID of the calling party" },
+        "callerName": { "type": "string", "description": "Display name of the caller" },
+        "callerPhotoUrl": { "type": "string", "description": "Photo URL of the caller" },
+        "receiverId": { "type": "string", "description": "User UID of the receiving party" },
+        "receiverName": { "type": "string", "description": "Display name of the receiver" },
+        "receiverPhotoUrl": { "type": "string", "description": "Photo URL of the receiver" },
+        "isVideo": { "type": "boolean", "description": "True if video call, false if voice call" },
+        "status": { "type": "string", "description": "Call connection status (ringing, connected, declined, ended)" },
+        "timestamp": { "type": "number", "description": "Epoch timestamp in milliseconds when initiated" }
+      },
+      "required": ["callId", "callerId", "receiverId", "status", "timestamp"]
+    },
+    "AudioPacket": {
+      "title": "AudioPacket",
+      "description": "Real-time PCM VoIP audio chunk stream for active calls",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "description": "User UID of the speaker" },
+        "seq": { "type": "number", "description": "Monotonically increasing sequence number" },
+        "data": { "type": "string", "description": "Base64-encoded compressed PCM audio bytes" },
+        "volume": { "type": "number", "description": "Normalized microphone amplitude level" },
+        "timestamp": { "type": "number", "description": "Timestamp in milliseconds" }
+      },
+      "required": ["senderId", "seq", "data", "timestamp"]
+    },
+    "FcmNotification": {
+      "title": "FcmNotification",
+      "description": "Push notification dispatch request from sender to chat recipient",
+      "type": "object",
+      "properties": {
+        "notificationId": { "type": "string", "description": "Unique notification identifier" },
+        "recipientId": { "type": "string", "description": "Recipient UID" },
+        "senderId": { "type": "string", "description": "Sender UID" },
+        "senderName": { "type": "string", "description": "Sender display name" },
+        "text": { "type": "string", "description": "Message preview text" },
+        "chatId": { "type": "string", "description": "Parent chat identifier" },
+        "timestamp": { "type": "number", "description": "Epoch milliseconds" }
+      },
+      "required": ["notificationId", "recipientId", "senderId", "chatId", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Private owner-only user profile and settings"
+    },
+    "/users/{userId}/accounts/{accountId}": {
+      "schema": "User",
+      "description": "Owner-only secondary accounts and username handle requests"
+    },
+    "/user_settings/{userId}": {
+      "schema": "UserSettings",
+      "description": "Owner-only user settings"
+    },
+    "/public_profiles/{userId}": {
+      "schema": "PublicProfile",
+      "description": "Non-PII presence and avatar profile for active chat partners"
+    },
+    "/usernames/{usernameKey}": {
+      "schema": "UsernameEntry",
+      "description": "O(1) username lookup index containing no PII"
+    },
+    "/chats/{chatId}": {
+      "schema": "Chat",
+      "description": "Conversation thread documents scoped to members"
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Messages inside conversation threads with denormalized memberUids"
+    },
+    "/statuses/{statusId}": {
+      "schema": "Status",
+      "description": "Ephemeral 24h status updates visible to author and active contacts"
+    },
+    "/calls/{callId}": {
+      "schema": "CallSignal",
+      "description": "Voice and video call signaling scoped to caller and receiver"
+    },
+    "/calls/{callId}/audio_stream/{userId}": {
+      "schema": "AudioPacket",
+      "description": "Streaming audio chunks during active calls"
+    },
+    "/fcm_notifications/{notificationId}": {
+      "schema": "FcmNotification",
+      "description": "Notification dispatch payloads scoped to sender and recipient"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "D messenger",
+  "description": "A WhatsApp-style secure messenger application with Firebase Authentication and Firestore database.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
